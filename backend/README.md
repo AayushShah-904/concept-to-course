@@ -8,7 +8,6 @@ A FastAPI backend that uses **Google Gemini Flash** to generate structured cours
 
 - Python 3.11+
 - A valid **Google Gemini API key** ([Get one here](https://aistudio.google.com/app/apikey))
-- *(Optional)* A Google Cloud Storage bucket for persisting audio files
 
 ---
 
@@ -45,10 +44,6 @@ GEMINI_API_KEY=your_api_key_here
 # GEMINI_TEXT_MODEL=gemini-2.5-flash
 # GEMINI_TTS_MODEL=gemini-2.5-flash-preview-tts
 # GEMINI_TTS_VOICE=Kore
-
-# Google Cloud Storage (omit to use in-memory data-URL fallback)
-# GCS_BUCKET_NAME=your-gcs-bucket-name
-# GCS_KEY_FILE=/path/to/service-account.json
 ```
 
 ### 4 – Run the server
@@ -118,9 +113,7 @@ Set `"with_audio": false` to skip TTS for faster local development.
 <audio controls src="{{ lesson.audio_url }}"></audio>
 ```
 
-`audio_url` is either:
-- A **GCS public URL** (e.g. `https://storage.googleapis.com/…`) when `GCS_BUCKET_NAME` is configured.
-- A **`data:audio/wav;base64,…`** inline URL when no GCS bucket is set (works in `<audio>` without any server request).
+`audio_url` is a **`data:audio/wav;base64,…`** inline URL (works in `<audio>` without any server request).
 
 ---
 
@@ -160,8 +153,7 @@ POST /api/generate-course (with_audio=true)
               └─► gemini-2.5-flash-preview-tts → raw PCM bytes
               └─► wraps PCM in WAV container (wave stdlib)
         └─► app/storage.py: save_audio_bytes(course_id, lesson_idx, bytes)
-              ├─ GCS_BUCKET_NAME set  → upload to GCS, return public URL
-              └─ no bucket            → base64 data-URL (in-memory)
+              └─► base64 data-URL (in-memory)
   └─► lesson.audio_url = returned URL
   └─► course saved to app/store.py in-memory dict
 ```
@@ -188,5 +180,3 @@ pytest tests/ -v
 | `GEMINI_TEXT_MODEL` | `gemini-2.5-flash` | Model for course text generation |
 | `GEMINI_TTS_MODEL` | `gemini-2.5-flash-preview-tts` | Gemini TTS model |
 | `GEMINI_TTS_VOICE` | `Kore` | Voice name for narration |
-| `GCS_BUCKET_NAME` | `""` | GCS bucket for audio storage (optional) |
-| `GCS_KEY_FILE` | `""` | Path to service-account JSON (optional; uses ADC if unset) |
