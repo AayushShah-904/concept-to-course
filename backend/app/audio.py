@@ -3,7 +3,7 @@ audio.py – Gemini TTS narration synthesis.
 
 Exposes:
     synthesize_lesson_narration(text, voice) -> bytes
-        Calls the Gemini TTS model and returns a WAV file as raw bytes.
+        Calls the Gemini TTS model and returns MP3 bytes.
 """
 
 from __future__ import annotations
@@ -20,7 +20,7 @@ from .config import GEMINI_API_KEY, GEMINI_TTS_MODEL, GEMINI_TTS_VOICE
 logger = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------------------
-# Shared Gemini client (re-used from gemini_client.py pattern)
+# Shared Gemini TTS client
 # ---------------------------------------------------------------------------
 _tts_client: genai.Client | None = None
 
@@ -33,7 +33,7 @@ def _get_tts_client() -> genai.Client:
 
 
 # ---------------------------------------------------------------------------
-# WAV packaging helper
+# Audio format helpers
 # ---------------------------------------------------------------------------
 
 def _pcm_to_wav(pcm_bytes: bytes, channels: int = 1, rate: int = 24000, sample_width: int = 2) -> bytes:
@@ -48,24 +48,41 @@ def _pcm_to_wav(pcm_bytes: bytes, channels: int = 1, rate: int = 24000, sample_w
     return buf.read()
 
 
+def _pcm_to_mp3(pcm_bytes: bytes, channels: int = 1, rate: int = 24000, sample_width: int = 2) -> bytes:
+    """Convert raw PCM bytes to MP3 using pydub. Falls back to WAV if pydub unavailable."""
+    try:
+        from pydub import AudioSegment
+    except ImportError:
+        logger.warning("pydub not installed — falling back to WAV format.")
+        return _pcm_to_wav(pcm_bytes, channels, rate, sample_width)
+
+    audio_segment = AudioSegment(
+        data=pcm_bytes,
+        sample_width=sample_width,
+        frame_rate=rate,
+        channels=channels,
+    )
+    mp3_io = io.BytesIO()
+    audio_segment.export(mp3_io, format="mp3", bitrate="128k")
+    mp3_io.seek(0)
+    return mp3_io.read()
+
+
 # ---------------------------------------------------------------------------
 # Public async interface
 # ---------------------------------------------------------------------------
 
 async def synthesize_lesson_narration(text: str, voice: str | None = None) -> bytes:
     """
-    Given lesson text, use Gemini text-to-speech to synthesize audio.
-
-    The model returns raw 16-bit PCM at 24 kHz mono; we wrap it in a WAV
-    container so browsers can play it natively via an <audio> tag.
+    Synthesise lesson text to speech using the Gemini TTS model.
 
     Args:
-        text:  The lesson summary (or any narration text).
+        text:  The lesson text to narrate.
         voice: Optional Gemini voice name override (e.g. "Kore", "Charon").
                Falls back to GEMINI_TTS_VOICE from config.
 
     Returns:
-        WAV-encoded audio as raw bytes.
+        MP3-encoded audio as raw bytes.
 
     Raises:
         RuntimeError: If the Gemini TTS call fails or returns empty audio.
@@ -73,7 +90,6 @@ async def synthesize_lesson_narration(text: str, voice: str | None = None) -> by
     chosen_voice = voice or GEMINI_TTS_VOICE
     client = _get_tts_client()
 
-    # Build a natural narration prompt so the model knows the delivery style
     narration_prompt = (
         f"Read the following lesson summary clearly and at a comfortable pace, "
         f"as if explaining it to a student:\n\n{text}"
@@ -86,7 +102,7 @@ async def synthesize_lesson_narration(text: str, voice: str | None = None) -> by
         len(text),
     )
 
-    response = client.models.generate_content(
+    response = await client.aio.models.generate_content(
         model=GEMINI_TTS_MODEL,
         contents=narration_prompt,
         config=types.GenerateContentConfig(
@@ -101,7 +117,6 @@ async def synthesize_lesson_narration(text: str, voice: str | None = None) -> by
         ),
     )
 
-    # Extract raw PCM bytes from the response
     try:
         pcm_bytes: bytes = response.candidates[0].content.parts[0].inline_data.data
     except (IndexError, AttributeError) as exc:
@@ -112,6 +127,6 @@ async def synthesize_lesson_narration(text: str, voice: str | None = None) -> by
     if not pcm_bytes:
         raise RuntimeError("Gemini TTS returned empty audio data.")
 
-    wav_bytes = _pcm_to_wav(pcm_bytes)
-    logger.info("TTS synthesis complete | wav_size=%d bytes", len(wav_bytes))
-    return wav_bytes
+    mp3_bytes = _pcm_to_mp3(pcm_bytes)
+    logger.info("TTS synthesis complete | mp3_size=%d bytes", len(mp3_bytes))
+    return mp3_bytes

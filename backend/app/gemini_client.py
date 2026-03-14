@@ -4,6 +4,9 @@ gemini_client.py – Thin async wrapper around the Google GenAI SDK.
 Exposes:
     generate_course_text(topic, level, num_lessons) -> str
         Calls the Gemini Flash text model and returns raw JSON text.
+
+FIX: Was using synchronous client.models.generate_content() inside an async
+     function, blocking the entire event loop. Now uses client.aio (async) API.
 """
 
 from __future__ import annotations
@@ -129,7 +132,9 @@ async def generate_course_text(topic: str, level: str, num_lessons: int) -> str:
         num_lessons,
     )
 
-    response = client.models.generate_content(
+    # FIX: Use client.aio (async) instead of client.models (sync) to avoid
+    # blocking FastAPI's event loop during the (potentially long) API call.
+    response = await client.aio.models.generate_content(
         model=GEMINI_TEXT_MODEL,
         contents=prompt,
         config=types.GenerateContentConfig(
@@ -147,7 +152,6 @@ async def generate_course_text(topic: str, level: str, num_lessons: int) -> str:
     raw_text = raw_text.strip()
     if raw_text.startswith("```"):
         lines = raw_text.splitlines()
-        # Drop first line (```json or ```) and last line (```)
         inner_lines = lines[1:] if lines[-1].strip() == "```" else lines[1:]
         if inner_lines and inner_lines[-1].strip() == "```":
             inner_lines = inner_lines[:-1]

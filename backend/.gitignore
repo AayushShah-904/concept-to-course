@@ -1,10 +1,24 @@
 # Python
 __pycache__/
 *.py[cod]
+*.pyo
 .venv/
+venv/
+*.egg-info/
+
+# Environment secrets — NEVER commit this
 .env
 
-# Project specific
-static/audio/
+# Generated content (audio, images, PDFs, markdown)
+generated/
 generated_md/
-.pytest_cache/
+fonts/
+error_log.txt
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db

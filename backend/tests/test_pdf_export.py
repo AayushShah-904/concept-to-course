@@ -35,7 +35,7 @@ def test_course_to_markdown():
     assert "Python is great." in md_content
     assert "1. Is Python great?" in md_content
 
-@pytest.mark.asyncio
+@pytest.mark.anyio
 async def test_markdown_to_pdf_bytes(tmp_path):
     # Setup dummy markdown file
     md_file = tmp_path / "test.md"

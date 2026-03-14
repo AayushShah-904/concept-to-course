@@ -31,6 +31,10 @@ def course_to_markdown(course: Course) -> str:
         md_lines.append(f"*{lesson.summary}*")
         md_lines.append("")
 
+        if lesson.image_info:
+            md_lines.append(f"![Diagram]({lesson.image_info})")
+            md_lines.append("")
+
         # Sections
         for section in lesson.sections:
             md_lines.append(f"### {section.title}")

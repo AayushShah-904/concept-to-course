@@ -1,8 +1,24 @@
-fastapi
-uvicorn[standard]
-google-genai
-pydantic
-python-dotenv
-pytest
-httpx
-fpdf2
+# ── Web framework ─────────────────────────────────────────────────────────────
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+
+# ── Google Gemini AI (text, TTS, image generation) ────────────────────────────
+google-genai>=1.0.0
+
+# ── Audio processing (PCM → MP3 conversion for TTS output) ───────────────────
+pydub>=0.25.1
+# NOTE: pydub requires ffmpeg installed on your system PATH.
+# Install via: winget install --id Gyan.FFmpeg -e
+# Then add the bin folder to PATH (see project README).
+
+# ── Image processing ──────────────────────────────────────────────────────────
+Pillow>=10.0.0
+
+# ── PDF generation ────────────────────────────────────────────────────────────
+fpdf2>=2.7.0
+
+# ── Environment / config ──────────────────────────────────────────────────────
+python-dotenv>=1.0.0
+
+# ── Data validation (used by FastAPI) ─────────────────────────────────────────
+pydantic>=2.0.0

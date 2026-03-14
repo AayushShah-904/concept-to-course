@@ -36,7 +36,8 @@ class Lesson(BaseModel):
     summary: str
     sections: list[Section]
     quiz: list[QuizQuestion]
-    audio_url: Optional[str] = None  # URL to lesson summary narration audio
+    image_info: Optional[str] = None  # URL/path to generated lesson image
+    audio_info: Optional[str] = None  # URL/path to lesson summary narration audio
 
 
 class Course(BaseModel):
@@ -63,10 +64,6 @@ class GenerateCourseRequest(BaseModel):
     )
     num_lessons: int = Field(
         default=3, ge=1, le=5, description="Number of lessons to generate (1–5)"
-    )
-    with_audio: bool = Field(
-        default=True,
-        description="Generate TTS narration for each lesson summary (set False to skip for faster dev)",
     )
 
 
