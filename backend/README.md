@@ -43,16 +43,60 @@ The backend acts as an orchestrator between the Gemini models and local persiste
 
 ---
 
-## Prerequisites
+## 4. Prerequisites
 
+**FFmpeg is REQUIRED** for converting Gemini TTS audio to MP3 format.
+
+### FFmpeg Installation
+Download from official source: [ffmpeg.org/download.html](https://ffmpeg.org/download.html)
+
+#### Windows (Recommended)
+1. **Option 1: Use Gyan.dev builds (most reliable)**
+   - Go to [gyan.dev/ffmpeg/builds/](https://www.gyan.dev/ffmpeg/builds/)
+   - Download `ffmpeg-release-essentials.zip`
+   - Extract to `C:\ffmpeg\`
+   - Add `C:\ffmpeg\bin` to your PATH (see instructions below)
+
+2. **Option 2: Chocolatey (if installed)**
+   ```powershell
+   choco install ffmpeg
+   ```
+
+#### macOS
+```bash
+brew install ffmpeg
+```
+
+#### Linux (Ubuntu/Debian)
+```bash
+sudo apt update
+sudo apt install ffmpeg
+```
+
+### Verify Installation
+Run the following command in your terminal:
+```bash
+ffmpeg -version
+```
+If this fails, FFmpeg is not on your PATH.
+
+---
+
+### Add FFmpeg to PATH (Windows)
+1. Download and extract FFmpeg to `C:\ffmpeg\` (or your preferred location).
+2. Press **Win+R**, type `sysdm.cpl`, and press **Enter**.
+3. Click the **Advanced** tab, then click **Environment Variables**.
+4. Under **User variables**, find **Path** and click **Edit**.
+5. Click **New** and add `C:\ffmpeg\bin` (adjust path if different).
+6. Click **OK** on all dialogs.
+7. Close and reopen your terminal/IDE, then verify with `ffmpeg -version`.
+
+---
+
+### Other Prerequisites
 - **Python 3.11+**: [Download Python](https://www.python.org/downloads/)
-- **ffmpeg**: Required for MP3 conversion.
-  - **Windows**: `winget install ffmpeg`
-  - **macOS**: `brew install ffmpeg`
-  - **Linux**: `sudo apt update && sudo apt install ffmpeg`
-- **Verify ffmpeg**: Run `ffmpeg -version` to ensure it is in your PATH.
-- **Google Gemini API Key**: [Get one here](https://aistudio.google.com/apikey).
-  - *Note: Imagen and some advanced models may require a billed project; otherwise, a placeholder is used.*
+- **Google Gemini API key**: [Get your key at Google AI Studio](https://aistudio.google.com/apikey).
+
 
 ---
 
